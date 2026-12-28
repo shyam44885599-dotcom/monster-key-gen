@@ -46,9 +46,51 @@ async function verifyLinkvertiseHash(token, hash) {
   };
 }
 
-async function saveKeyToFirebase(fbUrl, fbSecret, keyStr, payload) {
-  const authQuery = fbSecret ? `?auth=${encodeURIComponent(fbSecret)}` : "";
-  const target = `${fbUrl}/keys/${encodeURIComponent(keyStr)}.json${authQuery}`;
+let cachedAdminAuth = { idToken: "", expiresAt: 0 };
+
+async function getFirebaseAuthToken(cfg) {
+  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) {
+    return cfg.fbSecret;
+  }
+
+  if (cfg.fbAdminEmail && cfg.fbAdminPass && cfg.fbApiKey) {
+    if (cachedAdminAuth.idToken && Date.now() < cachedAdminAuth.expiresAt - 60000) {
+      return cachedAdminAuth.idToken;
+    }
+
+    const authUrl =
+      "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword" +
+      `?key=${encodeURIComponent(cfg.fbApiKey)}`;
+
+    const resp = await fetch(authUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: cfg.fbAdminEmail,
+        password: cfg.fbAdminPass,
+        returnSecureToken: true
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data?.idToken) {
+      throw new Error(`Firebase admin login failed: ${data?.error?.message || resp.status}`);
+    }
+
+    const expiresSec = Math.max(300, Number(data.expiresIn || 3600));
+    cachedAdminAuth = {
+      idToken: data.idToken,
+      expiresAt: Date.now() + expiresSec * 1000
+    };
+    return data.idToken;
+  }
+
+  return "";
+}
+
+async function saveKeyToFirebase(cfg, keyStr, payload) {
+  const authToken = await getFirebaseAuthToken(cfg);
+  const authQuery = authToken ? `?auth=${encodeURIComponent(authToken)}` : "";
+  const target = `${cfg.fbUrl}/keys/${encodeURIComponent(keyStr)}.json${authQuery}`;
 
   const resp = await fetch(target, {
     method: "PUT",
@@ -57,6 +99,9 @@ async function saveKeyToFirebase(fbUrl, fbSecret, keyStr, payload) {
   });
 
   if (!resp.ok) {
+    if (resp.status === 401) {
+      cachedAdminAuth = { idToken: "", expiresAt: 0 };
+    }
     const errBody = await resp.text();
     throw new Error(`Firebase write failed (${resp.status}): ${errBody}`);
   }
@@ -85,13 +130,13 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const { fbUrl, fbSecret, lvToken } = getEnvConfig();
-  if (!lvToken) {
+  const cfg = getEnvConfig();
+  if (!cfg.lvToken) {
     return sendJson(res, 500, { ok: false, error: "Server missing LINKVERTISE_AUTH_TOKEN" });
   }
 
   try {
-    const check = await verifyLinkvertiseHash(lvToken, hash);
+    const check = await verifyLinkvertiseHash(cfg.lvToken, hash);
     if (!check.valid) {
       return sendJson(res, 403, { ok: false, error: check.reason });
     }
@@ -100,7 +145,7 @@ module.exports = async function handler(req, res) {
     const keyStr = generateKeyCode("MM6H");
     const payload = buildFirebaseKeyPayload(nowMs);
 
-    await saveKeyToFirebase(fbUrl, fbSecret, keyStr, payload);
+    await saveKeyToFirebase(cfg, keyStr, payload);
 
     return sendJson(res, 200, {
       ok: true,
