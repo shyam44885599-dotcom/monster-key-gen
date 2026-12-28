@@ -3,128 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MONSTER MOD — Claim 6H Key</title>
-  <style>
-    :root {
-      --bg: #070b12;
-      --card: #0f1726;
-      --border: #1e2d48;
-      --accent: #00e5a8;
-      --danger: #f87171;
-      --gold: #fbbf24;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(0, 229, 168, 0.12), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .card {
-      width: 100%;
-      max-width: 430px;
-      background: rgba(15, 23, 38, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
-      text-align: center;
-    }
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid rgba(0, 229, 168, 0.18);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      margin: 8px auto 16px;
-      animation: spin 0.85s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
-    .sub { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
-    .key-box {
-      background: #070c16;
-      border: 1.5px dashed rgba(0, 229, 168, 0.55);
-      border-radius: 14px;
-      padding: 16px 12px;
-      margin-bottom: 14px;
-    }
-    .key-text {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--accent);
-      word-break: break-all;
-      user-select: all;
-    }
-    .meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .meta-item {
-      background: #0a101c;
-      border: 1px solid #1b2840;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .meta-item strong {
-      display: block;
-      font-size: 14px;
-      color: #fff;
-      margin-top: 2px;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: none;
-      text-decoration: none;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-copy {
-      background: linear-gradient(135deg, var(--accent), #10b981);
-      color: #03150e;
-      margin-bottom: 10px;
-    }
-    .btn-back {
-      background: #131d31;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .err-box {
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fecaca;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-  </style>
+  <title>MONSTER MOD TEAM — Claim 6H Key</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./royal.css" />
 </head>
 <body>
-  <main class="card" id="app"></main>
+  <div class="obsidian">
+    <div class="lattice"></div>
+    <div class="ray r1"></div>
+    <div class="ray r2"></div>
+    <div class="ray r3"></div>
+  </div>
+  <canvas id="royal-dust"></canvas>
 
+  <main class="card">
+    <span class="crt tl"></span>
+    <span class="crt br"></span>
+
+    <div class="brand">
+      <div class="crown-ring">
+        <div>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 18h18v2H3v-2zm0-2L2 7l5.5 4L12 4l4.5 7L22 7l-1 9H3z" />
+          </svg>
+        </div>
+      </div>
+      <h1>MONSTER MOD TEAM</h1>
+      <p>Obsidian Royal Key Vault</p>
+      <span class="pp-badge"><i class="dot"></i>ANTI-BYPASS VERIFIED</span>
+    </div>
+
+    <div class="orna">&#x25C6;&nbsp;&nbsp;&#x2726;&nbsp;&nbsp;&#x25C6;</div>
+
+    <div id="vault-stage"></div>
+
+    <div class="term" id="term">
+      <p class="ok">&gt; initializing royal key vault...</p>
+    </div>
+  </main>
+
+  <div class="footer-orna">&#x25C6; &mdash;&mdash;&mdash; &#x2726; &mdash;&mdash;&mdash; &#x25C6;</div>
+  <footer>&copy; 2026 MONSTER MOD TEAM &middot; Obsidian Royal</footer>
+
+  <div class="toast" id="toast">&#x1F451; Ready</div>
+
+  <script src="./royal-bg.js"></script>
   <script>
     (function () {
-      const app = document.getElementById("app");
+      const stage = document.getElementById("vault-stage");
+      const term = document.getElementById("term");
       const STORAGE_KEY = "mm_last_free_key";
       let timerId = null;
 
@@ -143,36 +72,42 @@
       }
 
       function renderLoading() {
-        app.innerHTML = `
-          <div class="spinner"></div>
-          <h1>Verifying VPLink...</h1>
-          <p class="sub">Checking anti-bypass session and activating your 6-hour key in Firebase.</p>
+        stage.innerHTML = `
+          <div class="key-box">
+            <small>Verifying VPLink Session</small>
+            <div style="margin: 10px auto 0; width: 40px; height: 40px; border: 3px solid rgba(240,201,106,0.2); border-top-color: var(--gold); border-radius: 50%; animation: vspin 0.85s linear infinite;"></div>
+          </div>
         `;
       }
 
       function renderError(message) {
-        app.innerHTML = `
-          <h1 style="color: var(--danger);">Verification Failed</h1>
-          <p class="sub">Could not unlock your free key.</p>
-          <div class="err-box">${escapeHtml(message)}</div>
-          <a class="btn btn-back" href="./">Try Again From Start</a>
+        royalTermLog(term, message, "err");
+        stage.innerHTML = `
+          <div class="key-box err-box">
+            <small>Verification Failed</small>
+            <div class="err-msg">${escapeHtml(message)}</div>
+          </div>
+          <a class="cta" href="./">Generate New Access</a>
         `;
       }
 
       function renderKey(data) {
         if (timerId) clearInterval(timerId);
-        app.innerHTML = `
-          <h1 style="color: var(--accent);">Key Activated!</h1>
-          <p class="sub">Paste this key inside MONSTER MOD APK to log in.</p>
-          <div class="key-box">
-            <div class="key-text" id="keyValue">${escapeHtml(data.key)}</div>
+        royalTermLog(term, "key granted & synced to firebase rtdb", "ok");
+
+        stage.innerHTML = `
+          <div class="stats" style="margin-bottom: 0;">
+            <div class="stat s-ok"><small>Expires In</small><b id="countdown">--:--:--</b></div>
+            <div class="stat s-net"><small>Limit</small><b>1 DEVICE</b></div>
           </div>
-          <div class="meta">
-            <div class="meta-item">Expires In<strong id="countdown">--:--:--</strong></div>
-            <div class="meta-item">Device Limit<strong>1 Device</strong></div>
+          <div class="key-box granted">
+            <small>&#x2705; Key Granted &bull; 6 Hours</small>
+            <div class="key-val">
+              <b id="keyValue">${escapeHtml(data.key)}</b>
+              <button class="copy-btn" id="copyBtn" type="button">COPY</button>
+            </div>
           </div>
-          <button class="btn btn-copy" id="copyBtn" type="button">Copy Key</button>
-          <a class="btn btn-back" href="./">Back to Generator</a>
+          <a class="cta-sub" href="./">Back To Generator</a>
         `;
 
         const countdownEl = document.getElementById("countdown");
@@ -187,10 +122,11 @@
         copyBtn.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(data.key);
-            copyBtn.textContent = "Copied!";
-            setTimeout(() => { copyBtn.textContent = "Copy Key"; }, 1800);
+            copyBtn.textContent = "COPIED";
+            royalToast("✅ Key Copied to Clipboard");
+            setTimeout(() => { copyBtn.textContent = "COPY"; }, 1800);
           } catch {
-            copyBtn.textContent = "Long-press key above to copy";
+            royalToast("Long-press key to copy");
           }
         });
       }
@@ -206,10 +142,11 @@
               return renderKey(saved);
             }
           } catch {}
-          return renderError("No VPLink verification token found. Please click 'Get 6-Hour Free Key' from the start page.");
+          return renderError("No VPLink verification token found. Start from Home and tap Generate Access.");
         }
 
         renderLoading();
+        royalTermLog(term, "checking anti-bypass signature & timer...");
 
         try {
           const resp = await fetch("/api/verify-key", {
@@ -231,7 +168,7 @@
           window.history.replaceState(null, "", "./claim");
           renderKey(result);
         } catch (err) {
-          renderError(err.message || "Failed to connect to key server.");
+          renderError(err.message || "Failed to verify VPLink session.");
         }
       }
 
