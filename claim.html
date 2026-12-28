@@ -3,57 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MONSTER MOD TEAM — Claim 6H Key</title>
+  <title>MONSTER MOD — Key Activated</title>
+  <link rel="icon" href="./monster-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./royal.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./crimson.css" />
 </head>
 <body>
-  <div class="obsidian">
-    <div class="lattice"></div>
-    <div class="ray r1"></div>
-    <div class="ray r2"></div>
-    <div class="ray r3"></div>
+  <div class="cyber-bg">
+    <div class="hex-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
   </div>
-  <canvas id="royal-dust"></canvas>
+  <canvas id="crimson-embers"></canvas>
 
-  <main class="card">
-    <span class="crt tl"></span>
-    <span class="crt br"></span>
-
-    <div class="brand">
-      <div class="crown-ring">
-        <div>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M3 18h18v2H3v-2zm0-2L2 7l5.5 4L12 4l4.5 7L22 7l-1 9H3z" />
-          </svg>
-        </div>
-      </div>
-      <h1>MONSTER MOD TEAM</h1>
-      <p>Obsidian Royal Key Vault</p>
-      <span class="pp-badge"><i class="dot"></i>ANTI-BYPASS VERIFIED</span>
+  <main class="shell">
+    <div class="hud-bar">
+      <span class="hud-live"><i class="pulse-dot"></i>KEY VAULT</span>
+      <span class="hud-tag">6H LICENSE</span>
     </div>
 
-    <div class="orna">&#x25C6;&nbsp;&nbsp;&#x2726;&nbsp;&nbsp;&#x25C6;</div>
+    <div class="hero" style="padding-bottom: 10px;">
+      <div class="emblem-wrap" style="width: 92px; height: 92px;">
+        <div class="emblem-ring"></div>
+        <div class="emblem-inner" style="width: 80px; height: 80px;">
+          <img src="./monster-logo.png" alt="MONSTER MOD" />
+        </div>
+      </div>
+      <h1 style="font-size: 1.3rem;">MONSTER MOD</h1>
+      <p>Anti-Bypass Key Verification Vault</p>
+    </div>
 
     <div id="vault-stage"></div>
 
-    <div class="term" id="term">
-      <p class="ok">&gt; initializing royal key vault...</p>
+    <div class="console" id="console">
+      <p class="ok">&gt; initializing crimson key vault...</p>
     </div>
   </main>
 
-  <div class="footer-orna">&#x25C6; &mdash;&mdash;&mdash; &#x2726; &mdash;&mdash;&mdash; &#x25C6;</div>
-  <footer>&copy; 2026 MONSTER MOD TEAM &middot; Obsidian Royal</footer>
+  <footer>&copy; 2026 MONSTER MOD TEAM &middot; ALL RIGHTS RESERVED</footer>
 
-  <div class="toast" id="toast">&#x1F451; Ready</div>
+  <div class="toast" id="toast">MONSTER MOD Ready</div>
 
-  <script src="./royal-bg.js"></script>
+  <script src="./crimson-bg.js"></script>
   <script>
     (function () {
       const stage = document.getElementById("vault-stage");
-      const term = document.getElementById("term");
+      const term = document.getElementById("console");
       const STORAGE_KEY = "mm_last_free_key";
       let timerId = null;
 
@@ -73,41 +70,39 @@
 
       function renderLoading() {
         stage.innerHTML = `
-          <div class="key-box">
-            <small>Verifying VPLink Session</small>
-            <div style="margin: 10px auto 0; width: 40px; height: 40px; border: 3px solid rgba(240,201,106,0.2); border-top-color: var(--gold); border-radius: 50%; animation: vspin 0.85s linear infinite;"></div>
+          <div class="vault-card">
+            <span class="vault-label">Verifying VPLink Session</span>
+            <div style="margin: 12px auto 6px; width: 42px; height: 42px; border: 3px solid rgba(255,36,66,0.22); border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
           </div>
         `;
       }
 
       function renderError(message) {
-        royalTermLog(term, message, "err");
+        crimsonLog(term, message, "err");
         stage.innerHTML = `
-          <div class="key-box err-box">
-            <small>Verification Failed</small>
-            <div class="err-msg">${escapeHtml(message)}</div>
+          <div class="vault-card err">
+            <span class="vault-label">Verification Failed</span>
+            <div class="err-text">${escapeHtml(message)}</div>
+            <a class="btn-crimson" href="./">Try Again From Start</a>
           </div>
-          <a class="cta" href="./">Generate New Access</a>
         `;
       }
 
       function renderKey(data) {
         if (timerId) clearInterval(timerId);
-        royalTermLog(term, "key granted & synced to firebase rtdb", "ok");
+        crimsonLog(term, "key granted & synced to firebase rtdb", "ok");
 
         stage.innerHTML = `
-          <div class="stats" style="margin-bottom: 0;">
-            <div class="stat s-ok"><small>Expires In</small><b id="countdown">--:--:--</b></div>
-            <div class="stat s-net"><small>Limit</small><b>1 DEVICE</b></div>
+          <div class="specs" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+            <div class="spec"><small>Expires In</small><b class="green" id="countdown">--:--:--</b></div>
+            <div class="spec"><small>Device Limit</small><b class="red">1 DEVICE</b></div>
           </div>
-          <div class="key-box granted">
-            <small>&#x2705; Key Granted &bull; 6 Hours</small>
-            <div class="key-val">
-              <b id="keyValue">${escapeHtml(data.key)}</b>
-              <button class="copy-btn" id="copyBtn" type="button">COPY</button>
-            </div>
+          <div class="vault-card ok">
+            <span class="vault-label">&#x2705; Access Key Activated</span>
+            <div class="key-code" id="keyValue">${escapeHtml(data.key)}</div>
+            <button class="btn-crimson" id="copyBtn" type="button">Copy Key</button>
           </div>
-          <a class="cta-sub" href="./">Back To Generator</a>
+          <a class="btn-outline" href="./">Back To Portal</a>
         `;
 
         const countdownEl = document.getElementById("countdown");
@@ -122,11 +117,11 @@
         copyBtn.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(data.key);
-            copyBtn.textContent = "COPIED";
-            royalToast("✅ Key Copied to Clipboard");
-            setTimeout(() => { copyBtn.textContent = "COPY"; }, 1800);
+            copyBtn.textContent = "KEY COPIED!";
+            crimsonToast("✅ Key Copied to Clipboard");
+            setTimeout(() => { copyBtn.textContent = "Copy Key"; }, 1800);
           } catch {
-            royalToast("Long-press key to copy");
+            crimsonToast("Long-press key above to copy");
           }
         });
       }
@@ -142,11 +137,11 @@
               return renderKey(saved);
             }
           } catch {}
-          return renderError("No VPLink verification token found. Start from Home and tap Generate Access.");
+          return renderError("No VPLink verification token found. Start from Home and tap Unlock 6-Hour Key.");
         }
 
         renderLoading();
-        royalTermLog(term, "checking anti-bypass signature & timer...");
+        crimsonLog(term, "checking anti-bypass signature & timer...");
 
         try {
           const resp = await fetch("/api/verify-key", {

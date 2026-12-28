@@ -3,115 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MONSTER MOD TEAM — OBSIDIAN ROYAL</title>
+  <title>MONSTER MOD — Crimson Key Portal</title>
+  <link rel="icon" href="./monster-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./royal.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./crimson.css" />
 </head>
 <body>
-  <div id="veil">
-    <div class="v-crown">&#x1F451;</div>
-    <div class="v-ring"></div>
-    <div class="v-word">Obsidian Royal</div>
+  <div id="boot-veil">
+    <div class="reticle"><div class="reticle-core"></div></div>
+    <div class="boot-label">MONSTER MOD // CRIMSON CORE</div>
   </div>
 
-  <div class="obsidian">
-    <div class="lattice"></div>
-    <div class="ray r1"></div>
-    <div class="ray r2"></div>
-    <div class="ray r3"></div>
+  <div class="cyber-bg">
+    <div class="hex-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
   </div>
-  <canvas id="royal-dust"></canvas>
+  <canvas id="crimson-embers"></canvas>
 
-  <main class="card">
-    <span class="crt tl"></span>
-    <span class="crt br"></span>
+  <main class="shell">
+    <div class="hud-bar">
+      <span class="hud-live"><i class="pulse-dot"></i>MONSTER CORE v1.7</span>
+      <span class="hud-tag">6H FREE KEY</span>
+    </div>
 
-    <div class="brand">
-      <div class="crown-ring">
-        <div>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M3 18h18v2H3v-2zm0-2L2 7l5.5 4L12 4l4.5 7L22 7l-1 9H3z" />
-          </svg>
+    <div class="hero">
+      <div class="emblem-wrap">
+        <div class="emblem-ring"></div>
+        <div class="emblem-inner">
+          <img src="./monster-logo.png" alt="MONSTER MOD" />
         </div>
       </div>
-      <h1>MONSTER MOD TEAM</h1>
-      <p>Obsidian Royal Access</p>
-      <span class="pp-badge"><i class="dot"></i>6 HOURS FREE ACCESS</span>
+      <h1>MONSTER MOD</h1>
+      <p>Instant 6-Hour Access Key Portal &bull; Free &amp; Anti-Bypass Protected</p>
     </div>
 
-    <div class="orna">&#x25C6;&nbsp;&nbsp;&#x2726;&nbsp;&nbsp;&#x25C6;</div>
-
-    <div class="stats">
-      <div class="stat s-ok"><small>Validity</small><b>6 HOURS FREE</b></div>
-      <div class="stat s-net"><small>Security</small><b>1 DEVICE LOCK</b></div>
+    <div class="specs">
+      <div class="spec"><small>Status</small><b class="green">ONLINE</b></div>
+      <div class="spec"><small>Validity</small><b class="red">6 HOURS</b></div>
+      <div class="spec"><small>Lock</small><b>1 DEVICE</b></div>
     </div>
 
-    <div class="srv-box">
-      <p class="srv-label">SELECT ROUTING NODE</p>
-      <div class="srv-row">
-        <button type="button" onclick="selectServer(1, 'NODE I')" id="srv-1" class="srv-tile active">
-          <span class="srv-dot"></span>NODE I &middot; FAST
-        </button>
-        <button type="button" onclick="selectServer(2, 'NODE II')" id="srv-2" class="srv-tile">
-          <span class="srv-dot"></span>NODE II &middot; STEALTH
-        </button>
-        <button type="button" onclick="selectServer(3, 'NODE III')" id="srv-3" class="srv-tile">
-          <span class="srv-dot"></span>NODE III &middot; BACKUP
-        </button>
-      </div>
+    <div class="relay-label">SELECT SERVER RELAY</div>
+    <div class="relay-row">
+      <button type="button" id="rel-1" class="relay-btn active" onclick="pickRelay(1, 'INDIA · IN')">INDIA &middot; IN</button>
+      <button type="button" id="rel-2" class="relay-btn" onclick="pickRelay(2, 'BD · DHAKA')">BD &middot; DHAKA</button>
+      <button type="button" id="rel-3" class="relay-btn" onclick="pickRelay(3, 'GLOBAL · ALL')">GLOBAL &middot; ALL</button>
     </div>
 
-    <button class="cta" id="gen-btn" type="button">
-      <span id="gen-icon">&#x26A1;</span>
-      <span id="gen-text">Generate Access</span>
+    <button class="btn-crimson" id="gen-btn" type="button">
+      <span>&#x26A1;</span>
+      <span id="gen-text">Unlock 6-Hour Key</span>
     </button>
 
-    <a id="existingBtn" class="cta-sub" href="./claim" style="display:none;"></a>
+    <a id="existingBtn" class="btn-outline" href="./claim" style="display:none;"></a>
 
-    <div class="term" id="term">
-      <p class="ok">&gt; obsidian royal engine booting...</p>
+    <div class="mini-steps">
+      <div class="m-step"><span>STEP 1</span>Tap Unlock</div>
+      <div class="m-step"><span>STEP 2</span>Pass VPLink</div>
+      <div class="m-step"><span>STEP 3</span>Copy Key</div>
     </div>
 
-    <div class="soc-row">
-      <a class="soc" href="https://t.me/+MRgt0uBpq1E3MWI1" target="_blank" rel="noopener" aria-label="Telegram">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21.9 4.6 18.9 19c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-.9.5l.3-4.6L18.4 7c.4-.3-.1-.5-.6-.2L7.3 13.4l-4.5-1.4c-1-.3-1-1 .2-1.4L20.5 3.3c.8-.3 1.5.2 1.4 1.3z" />
-        </svg>
-      </a>
+    <div class="console" id="console">
+      <p class="ok">&gt; crimson core v1.7 initialized...</p>
     </div>
+
+    <a class="tg-bar" href="https://t.me/+MRgt0uBpq1E3MWI1" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21.9 4.6 18.9 19c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-.9.5l.3-4.6L18.4 7c.4-.3-.1-.5-.6-.2L7.3 13.4l-4.5-1.4c-1-.3-1-1 .2-1.4L20.5 3.3c.8-.3 1.5.2 1.4 1.3z" />
+      </svg>
+      <span>Join MONSTER MOD Official Telegram</span>
+    </a>
   </main>
 
-  <div class="footer-orna">&#x25C6; &mdash;&mdash;&mdash; &#x2726; &mdash;&mdash;&mdash; &#x25C6;</div>
-  <footer>&copy; 2026 MONSTER MOD TEAM &middot; Obsidian Royal</footer>
+  <footer>&copy; 2026 MONSTER MOD TEAM &middot; ALL RIGHTS RESERVED</footer>
 
-  <div class="toast" id="toast">&#x1F451; Ready</div>
+  <div class="toast" id="toast">MONSTER MOD Ready</div>
 
-  <script src="./royal-bg.js"></script>
+  <script src="./crimson-bg.js"></script>
   <script>
     (function () {
       const genBtn = document.getElementById("gen-btn");
       const genText = document.getElementById("gen-text");
       const existingBtn = document.getElementById("existingBtn");
-      const term = document.getElementById("term");
-      let activeNode = "NODE I";
+      const term = document.getElementById("console");
+      let activeRelay = "INDIA · IN";
 
-      setTimeout(() => royalTermLog(term, "royal guard anti-bypass: armed", "ok"), 350);
-      setTimeout(() => royalTermLog(term, "vplink 6h relay ready for handshake", "dim"), 750);
+      setTimeout(() => crimsonLog(term, "anti-bypass guard active (vplink relay)", "ok"), 320);
+      setTimeout(() => crimsonLog(term, "select region & tap unlock 6-hour key", "dim"), 700);
 
       if (["127.0.0.1", "localhost"].includes(window.location.hostname)) {
-        setTimeout(() => royalTermLog(term, "local preview mode (deploy on vercel for live key)", "dim"), 1100);
+        setTimeout(() => crimsonLog(term, "local preview mode (vercel runs live backend)", "dim"), 1050);
       }
 
-      window.selectServer = function (id, label) {
-        activeNode = label;
+      window.pickRelay = function (id, label) {
+        activeRelay = label;
         for (let i = 1; i <= 3; i++) {
-          const el = document.getElementById(`srv-${i}`);
+          const el = document.getElementById(`rel-${i}`);
           if (el) el.classList.toggle("active", i === id);
         }
-        royalTermLog(term, `routing switched -> ${label}`, "ok");
-        royalToast(`⚡ ${label} Selected`);
+        crimsonLog(term, `relay node locked -> ${label}`, "ok");
+        crimsonToast(`🔥 ${label} Selected`);
       };
 
       function formatRemaining(ms) {
@@ -124,15 +118,15 @@
       try {
         const saved = JSON.parse(localStorage.getItem("mm_last_free_key") || "null");
         if (saved && saved.key && Number(saved.expiresAt) > Date.now()) {
-          existingBtn.textContent = `👑 View Active Key (${formatRemaining(saved.expiresAt - Date.now())})`;
+          existingBtn.textContent = `🔑 View Active Key (${formatRemaining(saved.expiresAt - Date.now())})`;
           existingBtn.style.display = "flex";
         }
       } catch {}
 
       genBtn.addEventListener("click", async () => {
         genBtn.disabled = true;
-        genText.textContent = "Connecting VPLink...";
-        royalTermLog(term, `opening ${activeNode} verification tunnel...`);
+        genText.textContent = "CREATING LINK...";
+        crimsonLog(term, `connecting ${activeRelay} -> vplink...`);
 
         try {
           const res = await fetch("/api/start", {
@@ -143,13 +137,13 @@
           if (!res.ok || !data.ok || !data.shortUrl) {
             throw new Error(data.error || `Server error (${res.status})`);
           }
-          royalTermLog(term, "tunnel locked! redirecting to vplink...", "ok");
+          crimsonLog(term, "link ready! opening verification...", "ok");
           window.location.href = data.shortUrl;
         } catch (err) {
           genBtn.disabled = false;
-          genText.textContent = "Generate Access";
-          royalTermLog(term, err.message || "connection failed", "err");
-          royalToast(err.message || "Failed to generate VPLink");
+          genText.textContent = "Unlock 6-Hour Key";
+          crimsonLog(term, err.message || "connection failed", "err");
+          crimsonToast(err.message || "Failed to generate VPLink");
         }
       });
     })();
