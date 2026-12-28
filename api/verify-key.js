@@ -49,10 +49,6 @@ async function verifyLinkvertiseHash(token, hash) {
 let cachedAdminAuth = { idToken: "", expiresAt: 0 };
 
 async function getFirebaseAuthToken(cfg) {
-  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) {
-    return cfg.fbSecret;
-  }
-
   if (cfg.fbAdminEmail && cfg.fbAdminPass && cfg.fbApiKey) {
     if (cachedAdminAuth.idToken && Date.now() < cachedAdminAuth.expiresAt - 60000) {
       return cachedAdminAuth.idToken;
@@ -82,6 +78,10 @@ async function getFirebaseAuthToken(cfg) {
       expiresAt: Date.now() + expiresSec * 1000
     };
     return data.idToken;
+  }
+
+  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) {
+    return cfg.fbSecret;
   }
 
   return "";

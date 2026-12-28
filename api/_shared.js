@@ -27,8 +27,8 @@ function getEnvConfig() {
 }
 
 function getFirebaseAuthMode(cfg) {
-  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) return "db-secret";
   if (cfg.fbAdminEmail && cfg.fbAdminPass && cfg.fbApiKey) return "admin-login";
+  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) return "db-secret";
   return "public";
 }
 
