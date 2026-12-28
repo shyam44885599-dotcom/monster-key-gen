@@ -8,8 +8,8 @@ module.exports = async function handler(req, res) {
   const cfg = getEnvConfig();
   return sendJson(res, 200, {
     ok: true,
-    userId: cfg.lvUid,
-    directUrl: cfg.lvDirectUrl,
+    provider: "vplink",
+    vplinkReady: Boolean(cfg.vplinkApiKey),
     hours: KEY_HOURS,
     deviceLimit: 1,
     firebaseAuthMode: getFirebaseAuthMode(cfg)

@@ -12,6 +12,7 @@
       --accent: #00e5a8;
       --accent-2: #38bdf8;
       --gold: #fbbf24;
+      --danger: #f87171;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
@@ -154,6 +155,7 @@
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #10b981);
       color: #03150e;
@@ -178,6 +180,11 @@
       color: #fde68a;
       display: none;
     }
+    .notice.err {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
     .footer {
       margin-top: 16px;
       text-align: center;
@@ -195,7 +202,7 @@
 
     <h1>MONSTER MOD KEY</h1>
     <p class="sub">
-      Complete quick Linkvertise verification to generate your personal <strong>6-hour</strong> access key automatically.
+      Complete quick <strong>VPLink</strong> verification to generate your personal <strong>6-hour</strong> access key automatically.
     </p>
 
     <div class="stats">
@@ -215,18 +222,18 @@
 
     <div class="steps">
       <h2>How To Get Key</h2>
-      <div class="step"><span class="num">1</span><span>Tap <strong>Get 6-Hour Key</strong> below to open Linkvertise.</span></div>
-      <div class="step"><span class="num">2</span><span>Complete the Linkvertise ad check (do not use adblock/bypass).</span></div>
-      <div class="step"><span class="num">3</span><span>You will return automatically and receive your active Firebase key.</span></div>
+      <div class="step"><span class="num">1</span><span>Tap <strong>Get 6-Hour Free Key</strong> below to open VPLink.</span></div>
+      <div class="step"><span class="num">2</span><span>Complete the verification steps (do not use adblock or bypass).</span></div>
+      <div class="step"><span class="num">3</span><span>You will return automatically and receive your active key.</span></div>
     </div>
 
-    <a id="unlockBtn" class="btn btn-primary" href="./claim.html">
-      Loading Key Link...
-    </a>
+    <button id="unlockBtn" class="btn btn-primary" type="button">
+      Get 6-Hour Free Key
+    </button>
 
-    <a id="existingBtn" class="btn btn-secondary" href="./claim.html" style="display:none;"></a>
+    <a id="existingBtn" class="btn btn-secondary" href="./claim" style="display:none;"></a>
 
-    <div id="localNotice" class="notice"></div>
+    <div id="statusNotice" class="notice"></div>
 
     <div class="footer">
       MONSTER MOD Security &bull; Keys auto-expire every 6 hours
@@ -235,16 +242,21 @@
 
   <script>
     (function () {
-      const DEFAULT_USER_ID = "11571064";
       const unlockBtn = document.getElementById("unlockBtn");
       const existingBtn = document.getElementById("existingBtn");
-      const localNotice = document.getElementById("localNotice");
+      const statusNotice = document.getElementById("statusNotice");
 
       function formatRemaining(ms) {
         const totalSec = Math.max(0, Math.floor(ms / 1000));
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         return `${h}h ${m}m left`;
+      }
+
+      function showNotice(html, isError = false) {
+        statusNotice.className = isError ? "notice err" : "notice";
+        statusNotice.innerHTML = html;
+        statusNotice.style.display = "block";
       }
 
       try {
@@ -255,50 +267,33 @@
         }
       } catch {}
 
-      function loadFullscriptApi(userId, targetHref) {
-        unlockBtn.href = targetHref;
-        unlockBtn.textContent = "Get 6-Hour Free Key";
-        const s = document.createElement("script");
-        s.src = "https://linkvertise.com/cdn/linkvertise.js";
-        s.async = true;
-        s.onload = function () {
-          if (typeof window.linkvertise === "function") {
-            window.linkvertise(Number(userId), {
-              whitelist: [window.location.hostname],
-              blacklist: []
-            });
-          }
-        };
-        document.head.appendChild(s);
+      if (["127.0.0.1", "localhost"].includes(window.location.hostname)) {
+        showNotice(
+          "<strong>Local Preview Mode:</strong> Live VPLink &amp; Firebase key generation runs on the deployed Vercel site."
+        );
       }
 
-      async function init() {
-        const claimUrl = new URL("./claim.html", window.location.href).toString();
-        const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
-
-        if (isLocal) {
-          localNotice.style.display = "block";
-          localNotice.innerHTML =
-            "<strong>Local Preview Mode:</strong> Deploy the <code>key-gen</code> folder to Vercel for live Linkvertise Anti-Bypass &amp; Firebase key generation.";
-        }
+      unlockBtn.addEventListener("click", async () => {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "Generating VPLink...";
+        statusNotice.style.display = "none";
 
         try {
-          const res = await fetch("/api/config", { cache: "no-store" });
-          if (!res.ok) throw new Error("No API config");
-          const cfg = await res.json();
-
-          if (cfg.directUrl) {
-            unlockBtn.href = cfg.directUrl;
-            unlockBtn.textContent = "Get 6-Hour Free Key";
-            return;
+          const res = await fetch("/api/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.shortUrl) {
+            throw new Error(data.error || `Server error (${res.status})`);
           }
-          loadFullscriptApi(cfg.userId || DEFAULT_USER_ID, claimUrl);
-        } catch {
-          loadFullscriptApi(DEFAULT_USER_ID, claimUrl);
+          window.location.href = data.shortUrl;
+        } catch (err) {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = "Get 6-Hour Free Key";
+          showNotice(err.message || "Failed to generate VPLink. Please try again.", true);
         }
-      }
-
-      init();
+      });
     })();
   </script>
 </body>

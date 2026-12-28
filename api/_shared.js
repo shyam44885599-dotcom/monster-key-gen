@@ -2,14 +2,14 @@ const crypto = require("crypto");
 
 const DEFAULT_FIREBASE_URL = "https://config-zoon-default-rtdb.firebaseio.com";
 const DEFAULT_FIREBASE_API_KEY = "AIzaSyCffxXHPuA7SG75YrxHJLA4NSwYZ2MvLJ8";
-const DEFAULT_LINKVERTISE_UID = "11571064";
-const DEFAULT_LINKVERTISE_TOKEN =
-  "6be6e602121ae8d18a8db6be50423c6d1602a657c6279fd951ec004d37383b5e";
-const DEFAULT_LINKVERTISE_POST_URL = "https://direct-link.net/11571064/IAjDlnMUuwOG";
 
 const KEY_HOURS = 6;
 const KEY_DURATION_MS = KEY_HOURS * 60 * 60 * 1000;
+const MIN_VPLINK_WAIT_MS = 10 * 1000;
+const SESSION_TTL_MS = 30 * 60 * 1000;
 const KEY_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+let cachedAdminAuth = { idToken: "", expiresAt: 0 };
 
 function getEnvConfig() {
   const fbUrl = (process.env.FIREBASE_DB_URL || DEFAULT_FIREBASE_URL).replace(/\/+$/, "");
@@ -20,16 +20,130 @@ function getEnvConfig() {
   ).trim();
   const fbAdminEmail = (process.env.FIREBASE_ADMIN_EMAIL || "").trim();
   const fbAdminPass = (process.env.FIREBASE_ADMIN_PASSWORD || "").trim();
-  const lvUid = (process.env.LINKVERTISE_USER_ID || DEFAULT_LINKVERTISE_UID).trim();
-  const lvToken = (process.env.LINKVERTISE_AUTH_TOKEN || DEFAULT_LINKVERTISE_TOKEN).trim();
-  const lvDirectUrl = (process.env.LINKVERTISE_POST_URL || DEFAULT_LINKVERTISE_POST_URL).trim();
-  return { fbUrl, fbSecret, fbApiKey, fbAdminEmail, fbAdminPass, lvUid, lvToken, lvDirectUrl };
+  const vplinkApiKey = (process.env.VPLINK_API_KEY || "").trim();
+  const signingSecret = (
+    process.env.TOKEN_SIGNING_SECRET ||
+    `${vplinkApiKey}:${fbAdminPass || fbSecret || fbApiKey}:mm6h`
+  ).trim();
+
+  return {
+    fbUrl,
+    fbSecret,
+    fbApiKey,
+    fbAdminEmail,
+    fbAdminPass,
+    vplinkApiKey,
+    signingSecret
+  };
 }
 
 function getFirebaseAuthMode(cfg) {
   if (cfg.fbAdminEmail && cfg.fbAdminPass && cfg.fbApiKey) return "admin-login";
   if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) return "db-secret";
   return "public";
+}
+
+async function getFirebaseAuthToken(cfg) {
+  if (cfg.fbAdminEmail && cfg.fbAdminPass && cfg.fbApiKey) {
+    if (cachedAdminAuth.idToken && Date.now() < cachedAdminAuth.expiresAt - 60000) {
+      return cachedAdminAuth.idToken;
+    }
+
+    const authUrl =
+      "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword" +
+      `?key=${encodeURIComponent(cfg.fbApiKey)}`;
+
+    const resp = await fetch(authUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: cfg.fbAdminEmail,
+        password: cfg.fbAdminPass,
+        returnSecureToken: true
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data?.idToken) {
+      throw new Error(`Firebase admin login failed: ${data?.error?.message || resp.status}`);
+    }
+
+    const expiresSec = Math.max(300, Number(data.expiresIn || 3600));
+    cachedAdminAuth = {
+      idToken: data.idToken,
+      expiresAt: Date.now() + expiresSec * 1000
+    };
+    return data.idToken;
+  }
+
+  if (cfg.fbSecret && !cfg.fbSecret.startsWith("AIza")) {
+    return cfg.fbSecret;
+  }
+
+  return "";
+}
+
+async function firebaseRequest(cfg, path, method = "GET", bodyObj = undefined) {
+  const token = await getFirebaseAuthToken(cfg);
+  const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
+  const url = `${cfg.fbUrl}${path}${authQuery}`;
+
+  const opts = {
+    method,
+    headers: bodyObj !== undefined ? { "Content-Type": "application/json" } : {}
+  };
+  if (bodyObj !== undefined) {
+    opts.body = JSON.stringify(bodyObj);
+  }
+
+  const resp = await fetch(url, opts);
+  const text = await resp.text();
+  if (!resp.ok) {
+    if (resp.status === 401) {
+      cachedAdminAuth = { idToken: "", expiresAt: 0 };
+    }
+    throw new Error(`Firebase ${method} failed (${resp.status}): ${text}`);
+  }
+
+  return text ? JSON.parse(text) : null;
+}
+
+function signSessionToken(payloadObj, signingSecret) {
+  const encoded = Buffer.from(JSON.stringify(payloadObj)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", signingSecret)
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${sig}`;
+}
+
+function verifySessionToken(tokenStr, signingSecret) {
+  if (typeof tokenStr !== "string" || !tokenStr.includes(".")) {
+    return null;
+  }
+  const parts = tokenStr.split(".");
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+
+  const expectedSig = crypto
+    .createHmac("sha256", signingSecret)
+    .update(encoded)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+    if (!parsed || typeof parsed.nonce !== "string" || !/^[a-f0-9]{16,64}$/.test(parsed.nonce)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 function generateKeyCode(prefix = "MM6H") {
@@ -57,7 +171,7 @@ function buildFirebaseKeyPayload(nowMs) {
     durationValue: KEY_HOURS,
     durationUnit: "hours",
     expiresAt: expiryMs,
-    createdBy: "linkvertise-free",
+    createdBy: "vplink-free",
     // MonsterLoginCore.java compatibility fields
     active: true,
     blocked: false,
@@ -65,7 +179,7 @@ function buildFirebaseKeyPayload(nowMs) {
     max_devices: 1,
     redirect: false,
     redirect_url: "",
-    note: "Free 6H Key (Linkvertise Anti-Bypass)",
+    note: "Free 6H Key (VPLink)",
     created_at: nowMs
   };
 }
@@ -80,8 +194,13 @@ function sendJson(res, statusCode, body) {
 module.exports = {
   KEY_HOURS,
   KEY_DURATION_MS,
+  MIN_VPLINK_WAIT_MS,
+  SESSION_TTL_MS,
   getEnvConfig,
   getFirebaseAuthMode,
+  firebaseRequest,
+  signSessionToken,
+  verifySessionToken,
   generateKeyCode,
   buildFirebaseKeyPayload,
   sendJson

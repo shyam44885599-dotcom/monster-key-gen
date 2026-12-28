@@ -145,8 +145,8 @@
       function renderLoading() {
         app.innerHTML = `
           <div class="spinner"></div>
-          <h1>Verifying Linkvertise...</h1>
-          <p class="sub">Checking Anti-Bypass token and activating your 6-hour key in Firebase.</p>
+          <h1>Verifying VPLink...</h1>
+          <p class="sub">Checking anti-bypass session and activating your 6-hour key in Firebase.</p>
         `;
       }
 
@@ -197,16 +197,16 @@
 
       async function run() {
         const params = new URLSearchParams(window.location.search);
-        const hash = (params.get("hash") || "").trim();
+        const token = (params.get("token") || "").trim();
 
-        if (!hash) {
+        if (!token) {
           try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
             if (saved && saved.key && Number(saved.expiresAt) > Date.now()) {
               return renderKey(saved);
             }
           } catch {}
-          return renderError("No Linkvertise verification hash found. Please click 'Get 6-Hour Free Key' from the start page.");
+          return renderError("No VPLink verification token found. Please click 'Get 6-Hour Free Key' from the start page.");
         }
 
         renderLoading();
@@ -215,7 +215,7 @@
           const resp = await fetch("/api/verify-key", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ hash })
+            body: JSON.stringify({ token })
           });
           const result = await resp.json();
 
@@ -228,8 +228,7 @@
             expiresAt: result.expiresAt
           }));
 
-          // Clean ?hash= from URL so reloading page preserves key instead of retrying spent 10s hash
-          window.history.replaceState(null, "", "./claim.html");
+          window.history.replaceState(null, "", "./claim");
           renderKey(result);
         } catch (err) {
           renderError(err.message || "Failed to connect to key server.");
