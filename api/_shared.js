@@ -82,15 +82,17 @@ async function getFirebaseAuthToken(cfg) {
   return "";
 }
 
-async function firebaseRequest(cfg, path, method = "GET", bodyObj = undefined) {
+async function firebaseRequest(cfg, path, method = "GET", bodyObj = undefined, extraHeaders = {}) {
   const token = await getFirebaseAuthToken(cfg);
   const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
   const url = `${cfg.fbUrl}${path}${authQuery}`;
 
-  const opts = {
-    method,
-    headers: bodyObj !== undefined ? { "Content-Type": "application/json" } : {}
-  };
+  const headers = { ...extraHeaders };
+  if (bodyObj !== undefined && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const opts = { method, headers };
   if (bodyObj !== undefined) {
     opts.body = JSON.stringify(bodyObj);
   }
@@ -101,10 +103,57 @@ async function firebaseRequest(cfg, path, method = "GET", bodyObj = undefined) {
     if (resp.status === 401) {
       cachedAdminAuth = { idToken: "", expiresAt: 0 };
     }
-    throw new Error(`Firebase ${method} failed (${resp.status}): ${text}`);
+    const err = new Error(`Firebase ${method} failed (${resp.status}): ${text}`);
+    err.statusCode = resp.status;
+    throw err;
   }
 
-  return text ? JSON.parse(text) : null;
+  return {
+    data: text ? JSON.parse(text) : null,
+    etag: resp.headers.get("etag") || ""
+  };
+}
+
+function buildPendingSessionPayload(nowMs, expMs) {
+  return {
+    status: "PENDING",
+    keyStatus: "PENDING",
+    is_banned: true,
+    active: false,
+    blocked: true,
+    deviceLimit: 1,
+    unlimited: false,
+    duration: "Session",
+    durationValue: 0,
+    durationUnit: "hours",
+    expiresAt: expMs,
+    createdBy: "vplink-session",
+    iat: nowMs,
+    used: false
+  };
+}
+
+async function consumeVplinkSession(cfg, nonce) {
+  const sessionPath = `/keys/_vp_${nonce}.json`;
+  const { data, etag } = await firebaseRequest(cfg, sessionPath, "GET", undefined, {
+    "X-Firebase-ETag": "true"
+  });
+
+  if (!data || data.used === true || data.createdBy !== "vplink-session" || !etag) {
+    return false;
+  }
+
+  try {
+    await firebaseRequest(cfg, sessionPath, "DELETE", undefined, {
+      "If-Match": etag
+    });
+    return true;
+  } catch (err) {
+    if (err.statusCode === 412 || err.statusCode === 404) {
+      return false;
+    }
+    throw err;
+  }
 }
 
 function signSessionToken(payloadObj, signingSecret) {
@@ -199,6 +248,8 @@ module.exports = {
   getEnvConfig,
   getFirebaseAuthMode,
   firebaseRequest,
+  buildPendingSessionPayload,
+  consumeVplinkSession,
   signSessionToken,
   verifySessionToken,
   generateKeyCode,

@@ -3,6 +3,7 @@ const {
   MIN_VPLINK_WAIT_MS,
   getEnvConfig,
   firebaseRequest,
+  consumeVplinkSession,
   verifySessionToken,
   generateKeyCode,
   buildFirebaseKeyPayload,
@@ -51,10 +52,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const sessionPath = `/shortener_sessions/${payload.nonce}.json`;
-    const sessionData = await firebaseRequest(cfg, sessionPath, "GET");
-
-    if (!sessionData || sessionData.used === true) {
+    const consumed = await consumeVplinkSession(cfg, payload.nonce);
+    if (!consumed) {
       return sendJson(res, 403, {
         ok: false,
         error: "This verification session was already used or does not exist."
@@ -63,13 +62,6 @@ module.exports = async function handler(req, res) {
 
     const keyStr = generateKeyCode("MM6H");
     const keyPayload = buildFirebaseKeyPayload(nowMs);
-
-    // Mark session used before saving key to block concurrent replay requests
-    await firebaseRequest(cfg, sessionPath, "PATCH", {
-      used: true,
-      usedAt: nowMs,
-      key: keyStr
-    });
 
     await firebaseRequest(cfg, `/keys/${encodeURIComponent(keyStr)}.json`, "PUT", keyPayload);
 

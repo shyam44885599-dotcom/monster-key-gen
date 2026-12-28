@@ -3,6 +3,7 @@ const {
   SESSION_TTL_MS,
   getEnvConfig,
   firebaseRequest,
+  buildPendingSessionPayload,
   signSessionToken,
   sendJson
 } = require("./_shared");
@@ -36,13 +37,13 @@ module.exports = async function handler(req, res) {
     };
     const signedToken = signSessionToken(tokenPayload, cfg.signingSecret);
 
-    // Record session in Firebase so every VPLink completion can only mint 1 key
-    await firebaseRequest(cfg, `/shortener_sessions/${nonce}.json`, "PUT", {
-      iat: now,
-      exp: tokenPayload.exp,
-      used: false,
-      provider: "vplink"
-    });
+    // Store pending session under /keys/_vp_<nonce> to comply with Firebase rules
+    await firebaseRequest(
+      cfg,
+      `/keys/_vp_${nonce}.json`,
+      "PUT",
+      buildPendingSessionPayload(now, tokenPayload.exp)
+    );
 
     const origin = resolveBaseOrigin(req);
     const callbackUrl = `${origin}/claim?token=${encodeURIComponent(signedToken)}`;
@@ -57,6 +58,7 @@ module.exports = async function handler(req, res) {
     const vpData = await vpResp.json();
 
     if (!vpResp.ok || vpData?.status !== "success" || !vpData?.shortenedUrl) {
+      await firebaseRequest(cfg, `/keys/_vp_${nonce}.json`, "DELETE").catch(() => {});
       throw new Error(
         vpData?.message || `VPLink API error (${vpResp.status})`
       );
