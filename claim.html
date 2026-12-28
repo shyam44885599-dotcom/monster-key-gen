@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MONSTER MOD — Claim 6H Key</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #0f1726;
+      --border: #1e2d48;
+      --accent: #00e5a8;
+      --danger: #f87171;
+      --gold: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(0, 229, 168, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(15, 23, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(0, 229, 168, 0.18);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 8px auto 16px;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+    .sub { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
+    .key-box {
+      background: #070c16;
+      border: 1.5px dashed rgba(0, 229, 168, 0.55);
+      border-radius: 14px;
+      padding: 16px 12px;
+      margin-bottom: 14px;
+    }
+    .key-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+      word-break: break-all;
+      user-select: all;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .meta-item {
+      background: #0a101c;
+      border: 1px solid #1b2840;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-item strong {
+      display: block;
+      font-size: 14px;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: linear-gradient(135deg, var(--accent), #10b981);
+      color: #03150e;
+      margin-bottom: 10px;
+    }
+    .btn-back {
+      background: #131d31;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .err-box {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="app"></main>
+
+  <script>
+    (function () {
+      const app = document.getElementById("app");
+      const STORAGE_KEY = "mm_last_free_key";
+      let timerId = null;
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function formatCountdown(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(s / 3600)).padStart(2, "0");
+        const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+        const sec = String(s % 60).padStart(2, "0");
+        return `${h}:${m}:${sec}`;
+      }
+
+      function renderLoading() {
+        app.innerHTML = `
+          <div class="spinner"></div>
+          <h1>Verifying Linkvertise...</h1>
+          <p class="sub">Checking Anti-Bypass token and activating your 6-hour key in Firebase.</p>
+        `;
+      }
+
+      function renderError(message) {
+        app.innerHTML = `
+          <h1 style="color: var(--danger);">Verification Failed</h1>
+          <p class="sub">Could not unlock your free key.</p>
+          <div class="err-box">${escapeHtml(message)}</div>
+          <a class="btn btn-back" href="./">Try Again From Start</a>
+        `;
+      }
+
+      function renderKey(data) {
+        if (timerId) clearInterval(timerId);
+        app.innerHTML = `
+          <h1 style="color: var(--accent);">Key Activated!</h1>
+          <p class="sub">Paste this key inside MONSTER MOD APK to log in.</p>
+          <div class="key-box">
+            <div class="key-text" id="keyValue">${escapeHtml(data.key)}</div>
+          </div>
+          <div class="meta">
+            <div class="meta-item">Expires In<strong id="countdown">--:--:--</strong></div>
+            <div class="meta-item">Device Limit<strong>1 Device</strong></div>
+          </div>
+          <button class="btn btn-copy" id="copyBtn" type="button">Copy Key</button>
+          <a class="btn btn-back" href="./">Back to Generator</a>
+        `;
+
+        const countdownEl = document.getElementById("countdown");
+        const updateClock = () => {
+          const left = Number(data.expiresAt) - Date.now();
+          countdownEl.textContent = left > 0 ? formatCountdown(left) : "EXPIRED";
+        };
+        updateClock();
+        timerId = setInterval(updateClock, 1000);
+
+        const copyBtn = document.getElementById("copyBtn");
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(data.key);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy Key"; }, 1800);
+          } catch {
+            copyBtn.textContent = "Long-press key above to copy";
+          }
+        });
+      }
+
+      async function run() {
+        const params = new URLSearchParams(window.location.search);
+        const hash = (params.get("hash") || "").trim();
+
+        if (!hash) {
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (saved && saved.key && Number(saved.expiresAt) > Date.now()) {
+              return renderKey(saved);
+            }
+          } catch {}
+          return renderError("No Linkvertise verification hash found. Please click 'Get 6-Hour Free Key' from the start page.");
+        }
+
+        renderLoading();
+
+        try {
+          const resp = await fetch("/api/verify-key", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hash })
+          });
+          const result = await resp.json();
+
+          if (!resp.ok || !result.ok) {
+            throw new Error(result.error || `Server error (${resp.status})`);
+          }
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            key: result.key,
+            expiresAt: result.expiresAt
+          }));
+
+          // Clean ?hash= from URL so reloading page preserves key instead of retrying spent 10s hash
+          window.history.replaceState(null, "", "./claim.html");
+          renderKey(result);
+        } catch (err) {
+          renderError(err.message || "Failed to connect to key server.");
+        }
+      }
+
+      run();
+    })();
+  </script>
+</body>
+</html>

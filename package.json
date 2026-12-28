@@ -1,0 +1,9 @@
+{
+  "name": "monster-mod-key-gen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MONSTER MOD 6-Hour Free Key Generator with Linkvertise Anti-Bypass & Firebase RTDB",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
