@@ -4,6 +4,7 @@ const DEFAULT_FIREBASE_URL = "https://config-zoon-default-rtdb.firebaseio.com";
 const DEFAULT_LINKVERTISE_UID = "11571064";
 const DEFAULT_LINKVERTISE_TOKEN =
   "6be6e602121ae8d18a8db6be50423c6d1602a657c6279fd951ec004d37383b5e";
+const DEFAULT_LINKVERTISE_POST_URL = "https://direct-link.net/11571064/IAjDlnMUuwOG";
 
 const KEY_HOURS = 6;
 const KEY_DURATION_MS = KEY_HOURS * 60 * 60 * 1000;
@@ -14,7 +15,7 @@ function getEnvConfig() {
   const fbSecret = (process.env.FIREBASE_DB_SECRET || "").trim();
   const lvUid = (process.env.LINKVERTISE_USER_ID || DEFAULT_LINKVERTISE_UID).trim();
   const lvToken = (process.env.LINKVERTISE_AUTH_TOKEN || DEFAULT_LINKVERTISE_TOKEN).trim();
-  const lvDirectUrl = (process.env.LINKVERTISE_POST_URL || "").trim();
+  const lvDirectUrl = (process.env.LINKVERTISE_POST_URL || DEFAULT_LINKVERTISE_POST_URL).trim();
   return { fbUrl, fbSecret, lvUid, lvToken, lvDirectUrl };
 }
 
