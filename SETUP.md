@@ -5,7 +5,7 @@ Is folder me aapka complete **Linkvertise Anti-Bypass + Firebase 6-Hour Key Gene
 ## Pre-Configured Defaults
 - **Linkvertise User ID:** `11571064`
 - **Linkvertise Anti-Bypass Auth Token:** `6be6e602121ae8d18a8db6be50423c6d1602a657c6279fd951ec004d37383b5e`
-- **Firebase RTDB URL:** `https://config-zoon-default-rtdb.firebaseio.com`
+- **Firebase RTDB URL:** `https://monster-mod-ad654-default-rtdb.firebaseio.com`
 - **Key Validity:** `6 Hours` (`deviceLimit: 1`, `max_devices: 1`)
 
 ---
@@ -39,8 +39,8 @@ Vercel Dashboard → **Project Settings → Environment Variables** me jao aur a
 
 1. `LINKVERTISE_POST_URL` = *(Step 2 me mila aapka Linkvertise short link)*
    - Isse user **Get 6-Hour Free Key** dabate hi seedha aapke Anti-Bypass Target Link par jayega.
-2. `FIREBASE_DB_SECRET` = *(Firebase Console → Project Settings → Service accounts → Database secrets)*
-   - Agar aapki Firebase Rules `/keys/` par public write block karti hain, to yeh secret backend ko keys save karne ki permission dega.
+2. `FIREBASE_DB_SECRET` = *(Firebase Console → Project Settings → Service accounts → Database secrets)* **YA** `FIREBASE_ADMIN_EMAIL` + `FIREBASE_ADMIN_PASSWORD` + `FIREBASE_API_KEY` (`AIzaSyCkuEqUs5Oi0nUm2Je1Dq-9HpS02BBCSUk`) + `FIREBASE_DB_URL` (`https://monster-mod-ad654-default-rtdb.firebaseio.com`).
+   - Kyunki aapki Firebase Rules `/keys/` par public write block karti hain, is se Vercel backend Admin ke roop me safely keys save kar payega.
 3. *(Optional)* Agar kabhi Linkvertise token/ID badlo to `LINKVERTISE_USER_ID` aur `LINKVERTISE_AUTH_TOKEN` bhi env var se override kar sakte ho.
 
 Env variables add karne ke baad Vercel me **Redeploy** kar dena — bas aapka key system 100% live!

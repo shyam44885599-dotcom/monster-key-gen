@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 
-const DEFAULT_FIREBASE_URL = "https://config-zoon-default-rtdb.firebaseio.com";
-const DEFAULT_FIREBASE_API_KEY = "AIzaSyCffxXHPuA7SG75YrxHJLA4NSwYZ2MvLJ8";
+const DEFAULT_FIREBASE_URL = "https://monster-mod-ad654-default-rtdb.firebaseio.com";
+const DEFAULT_FIREBASE_API_KEY = "AIzaSyCkuEqUs5Oi0nUm2Je1Dq-9HpS02BBCSUk";
 
 const KEY_HOURS = 6;
 const KEY_DURATION_MS = KEY_HOURS * 60 * 60 * 1000;
@@ -102,6 +102,11 @@ async function firebaseRequest(cfg, path, method = "GET", bodyObj = undefined, e
   if (!resp.ok) {
     if (resp.status === 401) {
       cachedAdminAuth = { idToken: "", expiresAt: 0 };
+      if (getFirebaseAuthMode(cfg) === "public") {
+        const err = new Error("Firebase Permission denied: add FIREBASE_DB_SECRET (or FIREBASE_ADMIN_EMAIL + FIREBASE_ADMIN_PASSWORD) in Vercel Env Vars.");
+        err.statusCode = 401;
+        throw err;
+      }
     }
     const err = new Error(`Firebase ${method} failed (${resp.status}): ${text}`);
     err.statusCode = resp.status;
